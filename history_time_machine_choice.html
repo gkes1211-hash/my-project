@@ -3,150 +3,190 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#4a1f3d">
+<meta name="theme-color" content="#0B1220">
 <title>역사 타임머신: 그날의 선택</title>
-<meta name="claude:search" content="초등 5~6학년용 한국사 스토리 선택 시뮬레이션. 그날의 비밀 메모를 읽고 딜레마에서 하나를 고른 뒤, 가상 결과와 실제 역사를 나누어 확인하고 도장 배지와 용어 사전을 모은다. 자주색 지도 화면, 호박색 점선 가상 카드, 남색 실선 실제 역사 카드.">
+<meta name="claude:search" content="초등 5~6학년용 한국사 스토리 선택 시뮬레이션. 그날의 비밀 메모를 읽고 딜레마에서 하나를 고른 뒤, 가상 결과와 실제 역사를 나누어 확인하고 배지와 용어 사전을 모은다. 어두운 남색 타임머신 계기판 화면, 호박색 점선의 궤도 이탈 카드, 에메랄드 실선의 정사 카드.">
 <style>
-/* 색 약속: 호박색(--sim)은 "만약에" 카드에만, 남색(--real)은 "실제 역사" 카드에만 쓴다.
-   다른 화면 요소에 이 두 색을 쓰면 아이가 헷갈리므로 쓰지 않는다. */
+/* 색 약속
+   호박색(--sim)  : "궤도 이탈: 만약에 시뮬레이션"에만 쓴다.
+   에메랄드(--real): 정사(실제 역사)와 그 확인으로 얻은 배지·완료 표시에만 쓴다.
+   그 밖의 버튼·강조는 하늘색(--cyan)을 쓴다. 섞어 쓰면 아이가 실제와 가상을 헷갈린다. */
 :root{
-  color-scheme:light;
-  --plum:#4a1f3d; --plum-2:#6d3059; --ground:#f7f2f5; --paper:#fff; --ink:#2a1a25; --soft:#6a5563; --line:#e2d5dd;
-  --seal:#b3261e;
-  --sim:#a85b00; --sim-line:#e08a00; --sim-bg:#fff4d9;
-  --real:#1b2f6e; --real-bg:#eef2ff;
-  --bar:3.7rem; --tabs:4rem;
+  color-scheme:dark;
+  --bg:#0B1220; --panel:#111827; --panel-2:#172338; --edge:#1E3A5F; --cyan:#38BDF8;
+  --text:#E6EEF8; --soft:#A3B6CC;
+  --paper:#F8FAFC; --ink:#0F1B2D; --ink-soft:#4A5B70;
+  --sim:#F59E0B; --sim-bg:#FFF7E3; --sim-ink:#3D2400;
+  --real:#10B981; --real-line:#14B8A6; --real-ink:#04231A;
+  --bar:7rem; --tabs:4rem;
 }
 *{box-sizing:border-box;min-width:0}
-html{font-size:17px;scroll-padding-top:calc(var(--bar) + 1rem);-webkit-text-size-adjust:100%}
+html{font-size:17px;scroll-padding-top:calc(var(--bar) + 1rem);-webkit-text-size-adjust:100%;background:var(--bg)}
 html.big{font-size:21px}
-body{margin:0;background:var(--ground);color:var(--ink);line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;
+body{margin:0;color:var(--text);line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;
   font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif}
-button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:inherit;touch-action:manipulation}
-:focus-visible{outline:3px solid #c2408f;outline-offset:2px}
+/* 계기판 바탕: 격자 + 스캔라인 */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  repeating-linear-gradient(0deg,rgba(56,189,248,.035) 0 1px,transparent 1px 4px),
+  linear-gradient(rgba(30,58,95,.38) 1px,transparent 1px) 0 0/32px 32px,
+  linear-gradient(90deg,rgba(30,58,95,.38) 1px,transparent 1px) 0 0/32px 32px,
+  linear-gradient(#0B1220,#111827)}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #0369a1}
 h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
-h1:focus,h2:focus{outline:none}
+h1:focus,h2:focus{outline:none;box-shadow:none}
 ul,ol{list-style:none}
 .wrap{max-width:40rem;margin:0 auto;padding:1.2rem 1rem calc(var(--tabs) + 2.5rem)}
 
-/* 상단 바 */
-#top{position:sticky;top:0;z-index:5;background:var(--plum);color:#fff}
-#top>div{max-width:40rem;margin:0 auto;height:var(--bar);padding:0 .8rem 0 1rem;display:flex;align-items:center;gap:.55rem}
-.prog{flex:1;font-size:.8rem;line-height:1.3}
-.prog b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.track{display:flex;gap:3px;margin-top:.3rem}
-.track i{flex:1;height:.4rem;border-radius:.2rem;background:rgba(255,255,255,.24);overflow:hidden}
-.track i::before{content:"";display:block;height:100%;width:var(--w);background:#ffd6ec}
-.count{font-size:.8rem;font-weight:700;white-space:nowrap}
-.tool{min-width:44px;height:44px;border-radius:.7rem;background:rgba(255,255,255,.14);font-size:.78rem;font-weight:700;text-align:center;padding:0 .45rem;white-space:nowrap}
+/* 상단 계기판(HUD) */
+#top{position:sticky;top:0;z-index:5;background:linear-gradient(#16233a,#0d1728);border-bottom:2px solid var(--edge);box-shadow:0 8px 20px -10px #000}
+#top>div{max-width:40rem;margin:0 auto;padding:.55rem 1rem .6rem;display:grid;grid-template-columns:1fr auto auto;gap:.45rem .5rem;align-items:center}
+.coord{line-height:1.35;font-size:.84rem;color:var(--soft)}
+.coord b{display:block;color:#8ED8FB;font-size:.95rem;font-variant-numeric:tabular-nums}
+.tool{min-width:44px;height:44px;border-radius:.6rem;background:linear-gradient(#22344f,#172338);box-shadow:inset 0 0 0 1px #35557d,0 3px 0 #070c16;font-size:.78rem;font-weight:700;text-align:center;padding:0 .5rem;white-space:nowrap}
+.tool:active{transform:translateY(3px);box-shadow:inset 0 0 0 1px #35557d}
 .tool svg{width:1.3rem;height:1.3rem;display:block;margin:auto}
-.tool[aria-pressed=true]{background:#fff;color:var(--plum)}
+.tool[aria-pressed=true]{background:var(--cyan);color:#06202f}
+.sync{grid-column:1/-1;display:flex;align-items:center;gap:.6rem;font-size:.8rem;font-weight:700;white-space:nowrap}
+.batt{position:relative;flex:1;height:1.05rem;padding:3px;border:2px solid #4a6a92;border-radius:.3rem;margin-right:5px}
+.batt::after{content:"";position:absolute;right:-7px;top:25%;bottom:25%;width:4px;border-radius:0 2px 2px 0;background:#4a6a92}
+.batt i{display:block;height:100%;width:var(--w);background:var(--cyan);border-radius:1px;animation:fill .9s ease-out;
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 10px);mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 10px)}
+@keyframes fill{from{width:var(--from)}}
+#top.t-real .batt i{background:var(--real)} #top.t-real .lv{color:#5EEAC0}
+#top.t-sim{border-color:var(--sim);border-bottom-style:dashed} #top.t-sim .batt i{background:var(--sim)} #top.t-sim .lv{color:#FCD07A}
 
 /* 하단 탭 */
-#tabs{position:fixed;inset:auto 0 0;z-index:5;background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabs{position:fixed;inset:auto 0 0;z-index:5;background:#0d1728;border-top:2px solid var(--edge);padding-bottom:env(safe-area-inset-bottom)}
 #tabs>div{max-width:40rem;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
 #tabs button{min-height:var(--tabs);text-align:center;font-size:.85rem;font-weight:700;color:var(--soft);line-height:1.3}
 #tabs svg{width:1.5rem;height:1.5rem;display:block;margin:0 auto .15rem}
-#tabs [aria-current=page]{color:var(--plum);box-shadow:inset 0 4px 0 var(--plum)}
+#tabs [aria-current=page]{color:#8ED8FB;box-shadow:inset 0 4px 0 var(--cyan)}
 
-.btn{display:block;width:100%;min-height:3.2rem;padding:.75rem 1rem;border-radius:.9rem;background:var(--plum);color:#fff;font-weight:700;text-align:center;line-height:1.4}
-.btn:active{transform:translateY(1px)}
-.btn.line{background:var(--paper);color:var(--plum);box-shadow:inset 0 0 0 2px var(--plum)}
-.stack>*+*{margin-top:.75rem}
+/* 콘솔 버튼 */
+.btn,.choice{position:relative;overflow:hidden;display:block;width:100%;border-radius:.8rem;transition:transform .08s,box-shadow .08s,filter .15s}
+.btn::after,.choice::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.3) 50%,transparent 60%) 130% 0/250% 100% no-repeat;transition:background-position .45s;pointer-events:none}
+.btn:hover::after,.choice:hover::after,.btn:active::after,.choice:active::after{background-position:-30% 0}
+.btn{min-height:3.2rem;padding:.75rem 1rem;background:linear-gradient(#6fd0fb,var(--cyan));color:#06202f;font-weight:800;text-align:center;line-height:1.4;box-shadow:0 5px 0 #0c5f88}
+.btn:active{transform:translateY(5px);box-shadow:0 0 0 #0c5f88}
+.btn.line{background:linear-gradient(#22344f,var(--panel-2));color:var(--text);box-shadow:inset 0 0 0 2px #35557d,0 5px 0 #070c16}
+.btn.line:active{box-shadow:inset 0 0 0 2px var(--cyan)}
+.btn.go-real{background:linear-gradient(#3fd6a5,var(--real));color:var(--real-ink);box-shadow:0 5px 0 #06674a}
+.btn.go-real:active{box-shadow:none}
+.btn.danger{background:#c62f2f;color:#fff;box-shadow:0 5px 0 #701717}
+.choice{min-height:3.8rem;padding:.95rem 1.1rem;background:linear-gradient(#22344f,var(--panel-2));font-weight:700;line-height:1.5;box-shadow:inset 0 0 0 2px #35557d,0 5px 0 #070c16}
+.choice:hover{box-shadow:inset 0 0 0 2px var(--cyan),0 5px 0 #070c16}
+.choice:active{transform:translateY(5px);box-shadow:inset 0 0 0 3px var(--cyan)}
+.stack>*+*{margin-top:.95rem}
 .muted{color:var(--soft);font-size:.9rem}
 
-/* 탐험 맵 */
-.hero{background:var(--plum);color:#fff;overflow:hidden}
-.hero>div{max-width:40rem;margin:0 auto;padding:1rem 1rem 0}
-.hero h1{font-size:clamp(1.8rem,8.5vw,2.8rem);line-height:1.12;font-weight:800;letter-spacing:-.03em}
-.hero p{margin-top:.6rem;color:#f1dbe7}
+/* 타임라인 맵 */
+.hero{overflow:hidden;border-bottom:2px solid var(--edge)}
+.hero>div{max-width:40rem;margin:0 auto;padding:1.1rem 1rem 0}
+.hero h1{font-size:clamp(1.8rem,8.5vw,2.8rem);line-height:1.12;font-weight:800;letter-spacing:-.03em;color:#fff}
+.hero p{margin-top:.6rem;color:var(--soft)}
 .hero svg{display:block;width:100%;max-width:40rem;margin:.4rem auto 0}
 .road{position:relative;padding-left:2rem}
-.road::before{content:"";position:absolute;left:.45rem;top:.8rem;bottom:0;width:4px;border-radius:2px;background:var(--line)}
+.road::before{content:"";position:absolute;left:.45rem;top:.8rem;bottom:0;width:4px;border-radius:2px;background:var(--edge)}
 .stop{position:relative;padding-bottom:1.8rem}
-.stop::before{content:"";position:absolute;left:-2rem;top:.25rem;width:1.15rem;height:1.15rem;border-radius:50%;background:var(--paper);border:4px solid var(--plum-2)}
-.stop.full::before{background:var(--seal);border-color:var(--seal)}
-.stop.empty::before{border-color:#c9b8c2}
+.stop::before{content:"";position:absolute;left:-2rem;top:.25rem;width:1.15rem;height:1.15rem;border-radius:50%;background:var(--bg);border:4px solid var(--cyan)}
+.stop.full::before{background:var(--real);border-color:var(--real)}
+.stop.empty::before{border-color:#3d526d}
 .stop h2{font-size:1.2rem;line-height:1.4}
-.ep{display:flex;gap:.85rem;align-items:center;width:100%;margin-top:.7rem;padding:.7rem;background:var(--paper);border-radius:1rem;box-shadow:0 1px 0 var(--line),0 6px 18px -12px rgba(74,31,61,.5)}
-.ep .art{flex:none;width:5.2rem;height:5.2rem;border-radius:.7rem}
-.ep strong{display:block;font-size:1.05rem;line-height:1.35}
+.stop h2 small{font-size:.85rem;color:var(--soft);white-space:nowrap}
+.ep{display:flex;gap:.85rem;align-items:center;width:100%;margin-top:.8rem;padding:.7rem;background:linear-gradient(#1b2a42,var(--panel));border-radius:.9rem;box-shadow:inset 0 0 0 1px #2c4a72,0 4px 0 #070c16}
+.ep:hover{box-shadow:inset 0 0 0 2px var(--cyan),0 4px 0 #070c16}
+.ep:active{transform:translateY(4px);box-shadow:inset 0 0 0 2px var(--cyan)}
+.ep .art{flex:none;width:5.2rem;height:5.2rem;border-radius:.55rem}
+.ep strong{display:block;font-size:1.05rem;line-height:1.35;color:#fff}
 .ep span{font-size:.85rem;color:var(--soft)}
-.ep .go{display:block;color:var(--plum-2);font-weight:700}
-.ep.done .go{color:var(--seal)}
-.soon{margin-top:.5rem;padding:.7rem .9rem;background:#eee4ea;border-radius:.8rem;font-size:.88rem;color:var(--soft)}
+.ep .go{display:block;color:#8ED8FB;font-weight:700}
+.ep.done .go{color:#5EEAC0}
+.soon,.locked{margin-top:.6rem;padding:.75rem .95rem;background:rgba(17,24,39,.85);box-shadow:inset 0 0 0 1px var(--edge);border-radius:.8rem;font-size:.9rem;color:var(--soft)}
 
 /* 에피소드 */
-.scene{display:block;width:100%;height:9.5rem;border-radius:1rem}
-.era{font-weight:700;color:var(--plum-2);font-size:.92rem;margin-top:.9rem}
-.title{font-size:1.65rem;line-height:1.25;letter-spacing:-.02em;margin:.1rem 0 1rem}
-.memo{background:var(--paper);border-radius:.3rem 1rem 1rem .3rem;padding:1rem 1.1rem 1.2rem;box-shadow:0 8px 22px -16px rgba(74,31,61,.7),inset 0 .5rem 0 #ead9e3}
-.memo header{display:flex;flex-wrap:wrap;gap:.1rem .6rem;justify-content:space-between;font-size:.88rem;font-weight:700;margin:.4rem 0 .6rem}
+.screen{position:relative;border-radius:.9rem;overflow:hidden;box-shadow:0 0 0 2px #2c4a72,0 0 0 6px #0d1728,0 0 0 7px var(--edge);margin:.45rem}
+.scene{display:block;width:100%;height:9.5rem}
+.screen::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(6,14,28,.2) 0 1px,transparent 1px 3px)}
+.screen::after{content:"";position:absolute;left:50%;top:44%;width:4.6rem;height:4.6rem;margin:-2.3rem;border:2px solid #fff;border-radius:50%;opacity:0;animation:lock 1.1s ease-out}
+@keyframes lock{from{transform:scale(2.6) rotate(-60deg);opacity:0}60%{transform:scale(1);opacity:1}to{opacity:0}}
+.screen p{position:absolute;inset:auto 0 0;padding:.3rem .8rem;background:rgba(8,16,30,.86);color:#8ED8FB;font-size:.84rem;font-weight:700;line-height:1.45}
+.era{font-weight:700;color:#8ED8FB;font-size:.92rem;margin-top:1.1rem}
+.title{font-size:1.65rem;line-height:1.25;letter-spacing:-.02em;margin:.1rem 0 1rem;color:#fff}
+.memo{background:var(--paper);color:var(--ink);border-radius:.8rem;padding:1rem 1.1rem 1.2rem;box-shadow:0 0 0 1px #cbd7e4,0 14px 30px -16px #000}
+.memo header{display:flex;flex-wrap:wrap;gap:.1rem .6rem;justify-content:space-between;font-size:.88rem;font-weight:700;padding-bottom:.55rem;margin-bottom:.6rem;border-bottom:2px solid #d5dfea}
 .memo p.txt{line-height:2;font-size:1.06rem}
-.memo footer{margin-top:.8rem;font-size:.82rem;color:var(--soft)}
-.kw{position:relative;line-height:inherit;font-weight:700;color:var(--plum-2);text-decoration:underline;text-decoration-thickness:.16em;text-underline-offset:.24em;text-decoration-color:#dba3c5}
+.memo footer{margin-top:.8rem;font-size:.82rem;color:var(--ink-soft)}
+.kw{position:relative;line-height:inherit;font-weight:700;color:#0B4A78;text-decoration:underline;text-decoration-thickness:.16em;text-underline-offset:.24em;text-decoration-color:#58b7e6}
 .kw::after{content:"";position:absolute;inset:-.35em -.2em}
-.ask{font-size:1.2rem;margin:1.6rem 0 .7rem}
-.choice{display:block;width:100%;min-height:3.6rem;padding:.95rem 1.1rem;background:var(--paper);border-radius:1rem;box-shadow:inset 0 0 0 2px #cdb5c3;font-weight:700;line-height:1.5}
-.choice:hover,.choice:active{box-shadow:inset 0 0 0 3px var(--plum);background:#fdf8fb}
+.link .kw{color:#8ED8FB}
+.ask{font-size:1.2rem;margin:1.6rem 0 .8rem;color:#fff}
 
-/* ── 안전장치 카드 ── */
-.sim,.real{border-radius:1rem;padding:0 1.1rem 1.2rem}
-.sim{background:var(--sim-bg);border:4px dashed var(--sim-line)}
-.real{background:var(--real-bg);border:4px solid var(--real)}
-.flag{position:sticky;top:var(--bar);z-index:2;margin:0 -1.1rem 1rem;padding:.55rem 1.1rem;font-weight:800;line-height:1.4;border-radius:.65rem .65rem 0 0}
-.flag small{display:block;font-size:.84rem;font-weight:600}
-.sim .flag{background:#ffd27a;color:#4d2900}
-.real .flag{background:var(--real);color:#fff}
-.sim h2{color:#7a4100;font-size:1.3rem;line-height:1.4;margin-bottom:.4rem}
-.real h2{color:var(--real);font-size:1.3rem;line-height:1.4;margin-bottom:.4rem}
-.sim .kw{color:#7a4100;text-decoration-color:var(--sim-line)}
-.real .kw{color:var(--real);text-decoration-color:#8fa1dd}
+/* ── 안전장치: 궤도 이탈 / 정사 동기화 ── */
+.sim,.real{border-radius:1rem;padding:0 1.1rem 1.2rem;color:var(--ink)}
+.sim{background:var(--sim-bg);border:4px dashed var(--sim);box-shadow:0 0 34px -4px rgba(245,158,11,.5)}
+.real{background:var(--paper);border:4px solid var(--real-line);box-shadow:0 0 34px -6px rgba(16,185,129,.5)}
+.flag{position:sticky;top:var(--bar);z-index:2;margin:0 -1.1rem 1rem;padding:.55rem 1.1rem;font-weight:800;line-height:1.4;border-radius:.65rem .65rem 0 0;display:flex;gap:.7rem;align-items:center}
+.flag small{display:block;font-size:.84rem;font-weight:700}
+.sim .flag{background:var(--sim);color:var(--sim-ink)}
+.real .flag{background:var(--real);color:var(--real-ink)}
+.lamp{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:#fff3cf;border:4px solid var(--sim-ink);animation:blink 1s ease-in-out 4}
+@keyframes blink{50%{background:#a85b00}}
+.check{flex:none;width:1.6rem;height:1.6rem;padding:.2rem;border-radius:50%;background:var(--real-ink);color:#7DF3CE}
+.sim h2,.real h2{font-size:1.3rem;line-height:1.4;margin-bottom:.4rem}
+.sim h2{color:#6b3b00}.real h2{color:#065F4A}
+.sim .kw{color:#6b3b00;text-decoration-color:var(--sim)}
+.real .kw{color:#065F4A;text-decoration-color:var(--real-line)}
 .real p+p,.sim p+p{margin-top:.6rem}
-.simline{border:3px dashed var(--sim-line);background:var(--sim-bg);color:#4d2900;border-radius:.9rem;padding:.6rem .9rem;font-size:.92rem}
-.okay{background:var(--paper);border-radius:1rem;padding:1rem 1.1rem;box-shadow:inset 0 0 0 2px var(--seal)}
-.okay h2{color:var(--seal);font-size:1.3rem;line-height:1.4}
+.simline{border:3px dashed var(--sim);background:var(--sim-bg);color:var(--sim-ink);border-radius:.9rem;padding:.6rem .9rem;font-size:.92rem}
+.realline{border:3px solid var(--real-line);background:var(--paper);color:#065F4A;border-radius:.9rem;padding:.6rem .9rem;font-size:.92rem}
+.okay{display:flex;gap:.8rem;border:3px solid var(--real-line);background:#0b2b2c;border-radius:1rem;padding:.9rem 1rem}
+.okay .check{width:2.4rem;height:2.4rem;padding:.35rem;background:var(--real);color:var(--real-ink);animation:pop .5s .3s cubic-bezier(.2,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(0)}}
+.okay h2{color:#7DF3CE;font-size:1.25rem;line-height:1.4}
+.okay .kw{color:#7DF3CE;text-decoration-color:var(--real-line)}
+.okay small{font-size:.84rem;color:#b9d9d3}
 
-/* 도장 배지 */
-.seal{display:grid;place-items:center;width:4.4rem;height:4.4rem;margin:0 auto;border-radius:.7rem;background:var(--seal);color:#fff;font-weight:800;font-size:1.45rem;line-height:1.1;box-shadow:inset 0 0 0 .22rem var(--seal),inset 0 0 0 .36rem #fff}
-.seal.off{background:transparent;color:#a58f9c;box-shadow:inset 0 0 0 2px #cbb9c4}
-.seal.xl{width:7rem;height:7rem;font-size:2.3rem;transform:rotate(-5deg);animation:stamp .45s cubic-bezier(.2,1.5,.5,1) both}
-@keyframes stamp{from{transform:scale(2.2) rotate(8deg);opacity:0}}
+/* 배지: 정사 동기화로만 얻으므로 에메랄드를 쓴다 */
+.seal{display:grid;place-items:center;width:4.6rem;height:4.6rem;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 25%,#5EEAC0,var(--real) 60%);color:var(--real-ink);font-weight:800;font-size:1.35rem;line-height:1.1;box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--real-line)}
+.seal.off{background:transparent;color:#6d85a1;box-shadow:inset 0 0 0 2px #3d526d}
+.seal.xl{width:7rem;height:7rem;font-size:2.1rem;animation:stamp .5s cubic-bezier(.2,1.4,.5,1) both}
+@keyframes stamp{from{transform:scale(.3);opacity:0}}
 .finish{overflow:clip;text-align:center;padding:1.4rem 0 1rem}
-.finish h1{font-size:1.6rem;line-height:1.35;margin-top:1rem}
-.link{background:var(--paper);border-radius:1rem;padding:1rem 1.1rem}
-.link h2,.block h2{font-size:1.15rem}
+.finish h1{font-size:1.6rem;line-height:1.35;margin-top:1.2rem;color:#fff}
+.link{background:var(--panel);box-shadow:inset 0 0 0 1px #2c4a72;border-radius:1rem;padding:1rem 1.1rem}
+.link h2,.block h2{font-size:1.15rem;color:#fff}
 
 /* 도감 */
-.page{font-size:1.7rem;line-height:1.3;letter-spacing:-.02em}
+.page{font-size:1.7rem;line-height:1.3;letter-spacing:-.02em;color:#fff}
 .block{margin-top:1.8rem}
-.seals{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2rem,1fr));gap:1rem .6rem;margin-top:.8rem}
+.seals{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2rem,1fr));gap:1.2rem .6rem;margin-top:1rem}
 .seals button,.seals li>div{display:block;width:100%;text-align:center;font-size:.88rem;font-weight:700;line-height:1.4}
-.seals em{display:block;font-style:normal;margin-top:.45rem}
-details{background:var(--paper);border-radius:.9rem;margin-top:.7rem}
+.seals em{display:block;font-style:normal;margin-top:.7rem}
+details{background:var(--panel);box-shadow:inset 0 0 0 1px #2c4a72;border-radius:.9rem;margin-top:.7rem}
 summary{min-height:3rem;padding:.75rem 1rem;font-weight:700;cursor:pointer;line-height:1.5}
 details>div{padding:0 1rem 1rem}
-.locked{background:#eee4ea;border-radius:.9rem;margin-top:.7rem;padding:.75rem 1rem;color:var(--soft);font-size:.92rem}
-.q+.q{margin-top:1.4rem;border-top:1px solid var(--line);padding-top:1.1rem}
+.q+.q{margin-top:1.4rem;border-top:1px solid var(--edge);padding-top:1.1rem}
 .q p{font-weight:700}
-.opt{display:block;width:100%;min-height:3rem;padding:.6rem .9rem;margin-top:.5rem;border-radius:.7rem;box-shadow:inset 0 0 0 2px #cdb5c3}
-.opt.hit{background:var(--plum);color:#fff;box-shadow:none;font-weight:700}
+.opt{display:block;width:100%;min-height:3rem;padding:.6rem .9rem;margin-top:.5rem;border-radius:.7rem;background:var(--panel-2);box-shadow:inset 0 0 0 2px #35557d}
+.opt.hit{background:var(--cyan);color:#06202f;box-shadow:none;font-weight:700}
 .opt:disabled{cursor:default}
 .q .msg{margin-top:.6rem;font-weight:500;font-size:.94rem}
-.terms{margin-top:.7rem;background:var(--paper);border-radius:1rem;padding:.2rem 1rem}
+.terms{margin-top:.7rem;background:var(--paper);color:var(--ink);border-radius:1rem;padding:.2rem 1rem}
 .terms li{padding:.7rem 0}
-.terms li+li{border-top:1px solid var(--line)}
-.terms b{color:var(--plum-2)}
-.tip dt{font-weight:700;font-size:.86rem;color:var(--soft);margin-top:.7rem}
+.terms li+li{border-top:1px solid #d5dfea}
+.terms b{color:#0B4A78}
+.tip dt{font-weight:700;font-size:.86rem;color:#8ED8FB;margin-top:.7rem}
 
-dialog{width:min(92vw,27rem);max-height:84vh;overflow:auto;border:0;border-radius:1.2rem;padding:1.3rem;color:var(--ink);background:var(--paper)}
-dialog::backdrop{background:rgba(42,16,34,.62)}
-dialog.rec{padding:.7rem;background:var(--ground)}
+dialog{width:min(92vw,27rem);max-height:84vh;overflow:auto;border:2px solid var(--cyan);border-radius:1.1rem;padding:1.3rem;color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:rgba(4,9,18,.78)}
+dialog .muted{color:var(--ink-soft)}
+dialog.rec{padding:.7rem;background:var(--panel)}
 dialog .flag{top:-.7rem}
 dialog h2{font-size:1.35rem;line-height:1.35}
-#note{background:#eee4ea;font-size:.88rem;padding:.6rem 1rem;text-align:center}
-@media(max-width:359px){#top>div{gap:.35rem;padding:0 .5rem 0 .7rem}html.big .prog,html.big .count,html.big .tool{font-size:.66rem}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#note{background:#3a1f28;color:#ffd9df;font-size:.88rem;padding:.6rem 1rem;text-align:center}
+@media(max-width:359px){#top>div{padding:.5rem .7rem}html.big .coord b{font-size:.8rem}html.big .coord,html.big .tool,html.big .sync{font-size:.7rem}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -187,9 +227,9 @@ const CHAPTERS = [
     ] },
   { id: 2, title: "고려", topics: ["후삼국 통일", "서희의 외교 담판", "거란·몽골 항쟁", "팔만대장경", "고려청자", "직지심체요절"], quiz: [] },
   { id: 3, title: "조선 전기", topics: ["조선 건국", "훈민정음", "장영실의 측우기·자격루", "임진왜란과 이순신"], quiz: [] },
-  { id: 4, title: "조선 후기", topics: ["병자호란", "영조·정조와 탕평책", "수원 화성", "실학과 정약용", "서민 문화"], quiz: [] },
+  { id: 4, title: "조선 후기", topics: ["병자호란", "영조·정조와 탕평책", "수원 화성", "실학과 정약용", "세도 정치와 홍경래의 난", "서민 문화"], quiz: [] },
   { id: 5, title: "개항 ~ 일제강점기", topics: ["흥선대원군", "강화도 조약", "갑신정변·동학농민운동", "을사조약", "3·1 운동", "임시정부와 김구", "한국광복군"], quiz: [] },
-  { id: 6, title: "근현대", topics: ["광복과 38선", "정부 수립", "6·25 전쟁", "4·19 혁명", "5·18 민주화운동", "경제 발전"],
+  { id: 6, title: "근현대", topics: ["광복과 38선", "정부 수립", "6·25 전쟁", "4·19 혁명", "5·18 민주화운동", "6월 민주 항쟁", "경제 발전과 남북 관계 변화"],
     quiz: [
       { q: "인천상륙작전 때 배들이 밤바다에서 길을 찾도록 도운 것은 무엇인가요?",
         options: ["팔미도 등대의 불빛", "첨성대의 별 지도", "거북선의 북소리"], answer: 0,
@@ -204,7 +244,7 @@ const CHAPTERS = [
    3. 데이터: 에피소드
    새 에피소드는 아래 모양 그대로 배열에 넣기만 하면 지도·도감·부모 팁에 나타난다.
 
-   필수  id, chapter(1~6), title, eraLabel, memo(3~4문장), keywords[{term,meaning}],
+   필수  id, chapter(1~6), title, eraLabel, hudDate·hudLocation(계기판 날짜·장소), memo(3~4문장), keywords[{term,meaning}],
          choices[{id,label,type:"real"|"what_if",outcomeTitle,outcomeText,realHistorySummary}],
          nextConnection, mediaTag, parentTip
    선택  memoForm(일기/전보/대화…), memoBy(글쓴이), seal(배지 글자 2자), art(ART의 그림 이름)
@@ -218,6 +258,7 @@ const CHAPTERS = [
 const EPISODES = [
   {
     id: "ch1-law", chapter: 1, title: "다툼을 멈출 방법", eraLabel: "고조선", seal: "8조", art: "dolmen",
+    hudDate: "기원전, 고조선 때", hudLocation: "고조선의 한 마을",
     memoForm: "일기", memoBy: "고조선 마을에 사는 아이",
     memo: "오늘 마을에서 큰 다툼이 났다. 화를 참지 못한 아저씨가 이웃을 때려 다치게 했다. 다친 이웃은 한동안 밭일을 할 수 없다고 한다. 우리 고조선에는 모두가 지켜야 할 8조법이 있다는데, 이 일을 어떻게 풀어야 할까?",
     keywords: [
@@ -246,6 +287,7 @@ const EPISODES = [
   },
   {
     id: "ch1-hangang", chapter: 1, title: "한강의 주인은 누구?", eraLabel: "삼국 시대 · 553년 무렵", seal: "한강", art: "river",
+    hudDate: "553년 무렵", hudLocation: "신라 서라벌 궁궐",
     memoForm: "회의 기록", memoBy: "신라 궁궐의 젊은 신하",
     memo: "두 해 전 우리 신라는 백제와 손잡고 고구려가 차지했던 한강 유역을 빼앗았다. 강의 상류는 신라가, 하류는 백제가 나누어 가졌다. 그런데 하류까지 가지면 배를 타고 중국과 바로 오갈 수 있다. 진흥왕께서 의견을 물으시는데, 나는 무엇이라고 말해야 할까?",
     keywords: [
@@ -274,6 +316,7 @@ const EPISODES = [
   },
   {
     id: "ch6-palmido", chapter: 6, title: "어둠 속 등대에 불을 켜라", eraLabel: "6·25 전쟁 · 1950년 9월", seal: "등대", art: "light",
+    hudDate: "1950년 09월 14일 / 23:00", hudLocation: "인천 팔미도",
     memoForm: "비밀 전보", memoBy: "팔미도로 간 켈로부대원",
     memo: "1950년 9월 14일 밤, 우리는 몰래 팔미도로 다가갔다. 곧 수많은 배가 인천 앞바다로 들어온다. 그런데 인천은 뱃길이 좁고, 바닷물이 빠지면 넓은 갯벌이 드러난다. 불 꺼진 등대를 앞에 두고, 우리는 어떻게 해야 할까?",
     keywords: [
@@ -303,6 +346,7 @@ const EPISODES = [
   },
   {
     id: "ch6-may18", chapter: 6, title: "광주로 가는 택시", eraLabel: "5·18 민주화운동 · 1980년 5월", seal: "오월", art: "taxi",
+    hudDate: "1980년 05월 20일", hudLocation: "광주로 가는 길",
     memoForm: "일기", memoBy: "서울의 택시 운전사",
     memo: "1980년 5월 20일, 외국인 기자를 태우고 광주로 향했다. 군인들이 길을 막고 있고, 신문과 방송에는 광주 소식이 제대로 나오지 않는다. 기자는 그곳에서 벌어지는 일을 카메라에 담아 세상에 알려야 한다고 말한다. 무섭고 떨리는데, 나는 어떻게 해야 할까?",
     keywords: [
@@ -335,28 +379,29 @@ const EPISODES = [
    4. 그림 (에피소드의 art 이름과 연결, 없으면 dial)
    ═══════════════════════════════════════════════════════════════ */
 const ART = {
-  dolmen: `<rect width="200" height="120" fill="#e9a08c"/><circle cx="150" cy="38" r="17" fill="#fff0d8"/><path d="M0 84Q50 52 100 78T200 66V120H0z" fill="#9c5470"/><path d="M0 98Q90 82 200 96V120H0z" fill="#5d2b4b"/><path d="M68 98l4-32h13l1 32zM116 98l0-32h13l5 32z" fill="#e8dbe0"/><path d="M46 66l12-15 82-5 16 13-9 10z" fill="#fbf3f5"/>`,
-  river: `<rect width="200" height="120" fill="#d9e6e4"/><path d="M0 62L38 26 66 54 100 18 142 56 170 34 200 58V120H0z" fill="#7d5a78"/><path d="M0 74Q60 56 110 72T200 64V120H0z" fill="#5b8a74"/><path d="M200 74Q120 78 128 92T40 120H150Q200 104 200 92z" fill="#8cc3d6"/><path d="M50 72V52h6v5h7v-5h7v5h7v-5h6v20z" fill="#4a1f3d"/><path d="M134 92h34l-6 8h-22z" fill="#4a1f3d"/><path d="M150 90V68l14 20z" fill="#fff"/>`,
-  light: `<rect width="200" height="120" fill="#34203f"/><path d="M108 36L0 8V62zM108 36L200 18V54z" fill="#f7dcec" opacity=".45"/><circle cx="34" cy="80" r="1.5" fill="#fff"/><circle cx="170" cy="12" r="1.6" fill="#fff"/><circle cx="62" cy="10" r="1.4" fill="#fff"/><path d="M0 94h200v26H0z" fill="#5c6f98"/><path d="M58 96Q108 66 164 96z" fill="#1d1024"/><path d="M99 82l3-38h12l3 38z" fill="#fff"/><path d="M99 44h18v-3H99zM103 41V30h10v11z" fill="#fff"/><path d="M101 30l7-8 7 8z" fill="#b3261e"/><path d="M14 100h34l-6 8H20zM150 106h34l-6 8h-22z" fill="#1d1024"/>`,
-  taxi: `<rect width="200" height="120" fill="#f0c4cf"/><path d="M0 60Q30 34 74 52T150 42 200 54V90H0z" fill="#8e6a92"/><path d="M0 82h200v38H0z" fill="#54384f"/><path d="M8 104h26v3H8zM86 112h26v3H86zM164 104h26v3h-26z" fill="#fff"/><path d="M42 96V78q0-5 6-6l16-3 14-17q3-3 8-3h30q5 0 8 3l14 17 14 3q6 1 6 7v17z" fill="#4f8f6d"/><path d="M72 69l12-13h14v13zM103 56h14l12 13h-26z" fill="#e9f5f6"/><path d="M92 49v-7h18v7z" fill="#fff"/><circle cx="68" cy="96" r="9.5" fill="#211322"/><circle cx="132" cy="96" r="9.5" fill="#211322"/><circle cx="68" cy="96" r="4" fill="#fff"/><circle cx="132" cy="96" r="4" fill="#fff"/>`,
-  dial: `<rect width="200" height="120" fill="#6d3059"/><g fill="none" stroke="#f1dbe7" stroke-width="3"><circle cx="100" cy="60" r="42"/><circle cx="100" cy="60" r="28"/><path d="M100 60V28M100 60l20 12"/></g>`,
+  dolmen: `<rect width="200" height="120" fill="#e3a596"/><circle cx="150" cy="38" r="17" fill="#fff0d8"/><path d="M0 84Q50 52 100 78T200 66V120H0z" fill="#35557a"/><path d="M0 98Q90 82 200 96V120H0z" fill="#16263f"/><path d="M68 98l4-32h13l1 32zM116 98l0-32h13l5 32z" fill="#cfdae6"/><path d="M46 66l12-15 82-5 16 13-9 10z" fill="#f4f8fc"/>`,
+  river: `<rect width="200" height="120" fill="#d9e6e4"/><path d="M0 62L38 26 66 54 100 18 142 56 170 34 200 58V120H0z" fill="#4a6a8c"/><path d="M0 74Q60 56 110 72T200 64V120H0z" fill="#5b8a74"/><path d="M200 74Q120 78 128 92T40 120H150Q200 104 200 92z" fill="#8cc3d6"/><path d="M50 72V52h6v5h7v-5h7v5h7v-5h6v20z" fill="#0f1d33"/><path d="M134 92h34l-6 8h-22z" fill="#0f1d33"/><path d="M150 90V68l14 20z" fill="#fff"/>`,
+  light: `<rect width="200" height="120" fill="#0d1b33"/><path d="M108 36L0 8V62zM108 36L200 18V54z" fill="#dff3ff" opacity=".45"/><circle cx="34" cy="80" r="1.5" fill="#fff"/><circle cx="170" cy="12" r="1.6" fill="#fff"/><circle cx="62" cy="10" r="1.4" fill="#fff"/><path d="M0 94h200v26H0z" fill="#5c6f98"/><path d="M58 96Q108 66 164 96z" fill="#060c17"/><path d="M99 82l3-38h12l3 38z" fill="#fff"/><path d="M99 44h18v-3H99zM103 41V30h10v11z" fill="#fff"/><path d="M101 30l7-8 7 8z" fill="#b3261e"/><path d="M14 100h34l-6 8H20zM150 106h34l-6 8h-22z" fill="#060c17"/>`,
+  taxi: `<rect width="200" height="120" fill="#c9d8e8"/><path d="M0 60Q30 34 74 52T150 42 200 54V90H0z" fill="#5c7899"/><path d="M0 82h200v38H0z" fill="#2b3b52"/><path d="M8 104h26v3H8zM86 112h26v3H86zM164 104h26v3h-26z" fill="#fff"/><path d="M42 96V78q0-5 6-6l16-3 14-17q3-3 8-3h30q5 0 8 3l14 17 14 3q6 1 6 7v17z" fill="#4f8f6d"/><path d="M72 69l12-13h14v13zM103 56h14l12 13h-26z" fill="#e9f5f6"/><path d="M92 49v-7h18v7z" fill="#fff"/><circle cx="68" cy="96" r="9.5" fill="#0b1220"/><circle cx="132" cy="96" r="9.5" fill="#0b1220"/><circle cx="68" cy="96" r="4" fill="#fff"/><circle cx="132" cy="96" r="4" fill="#fff"/>`,
+  dial: `<rect width="200" height="120" fill="#1E3A5F"/><g fill="none" stroke="#8ED8FB" stroke-width="3"><circle cx="100" cy="60" r="42"/><circle cx="100" cy="60" r="28"/><path d="M100 60V28M100 60l20 12"/></g>`,
 };
 const HERO = (() => {
   let ticks = "";
   for (let a = -90; a <= 90; a += 6) ticks += `<path d="M200 28v${a % 30 ? 8 : 17}" transform="rotate(${a} 200 190)"/>`;
-  return `<svg viewBox="0 0 400 190" aria-hidden="true"><g fill="none" stroke="#c98bb0" stroke-width="2.5">
+  return `<svg viewBox="0 0 400 190" aria-hidden="true"><g fill="none" stroke="#38BDF8" stroke-width="2.5">
   <circle cx="200" cy="190" r="162"/><circle cx="200" cy="190" r="138" opacity=".6"/><circle cx="200" cy="190" r="104" opacity=".35"/>${ticks}</g>
-  <path d="M200 190L254 66" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="254" cy="66" r="8" fill="#b3261e" stroke="#fff" stroke-width="3"/>
-  <path d="M0 168Q70 138 140 160T280 152 400 162V190H0z" fill="#8f4a74"/>
-  <path d="M34 160l4-26h11l1 26zM74 160v-26h11l5 26z" fill="#ead0de"/><path d="M16 134l10-13 68-4 14 11-8 8z" fill="#fff"/>
-  <path d="M158 162q6-22 3-44h28q-3 22 3 44z" fill="#ead0de"/><path d="M156 118v-7h38v7zM169 140h12v-10h-12z" fill="#fff"/><path d="M169 140v-10h12v10z" fill="#4a1f3d"/>
+  <path d="M200 190L254 66" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="254" cy="66" r="8" fill="#38BDF8" stroke="#fff" stroke-width="3"/>
+  <path d="M0 168Q70 138 140 160T280 152 400 162V190H0z" fill="#1E3A5F"/>
+  <path d="M34 160l4-26h11l1 26zM74 160v-26h11l5 26z" fill="#9fb6cf"/><path d="M16 134l10-13 68-4 14 11-8 8z" fill="#fff"/>
+  <path d="M158 162q6-22 3-44h28q-3 22 3 44z" fill="#9fb6cf"/><path d="M156 118v-7h38v7zM169 140h12v-10h-12z" fill="#fff"/><path d="M169 140v-10h12v10z" fill="#0f1d33"/>
   <path d="M342 98L240 82v34z" fill="#fff" opacity=".22"/><path d="M332 160l4-52h14l4 52z" fill="#fff"/><path d="M331 108h24v-4h-24zM336 104V91h14v13z" fill="#fff"/><path d="M334 91l9-10 9 10z" fill="#b3261e"/>
-  <path d="M0 176Q120 156 230 172T400 170V190H0z" fill="#f7f2f5"/></svg>`;
+  <path d="M0 176Q120 156 230 172T400 170V190H0z" fill="#0B1220"/></svg>`;
 })();
 const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
   map: icon(`<path d="M9 4L3 6.500V20l6-2.5 6 2.5 6-2.500V4l-6 2.500z"/><path d="M9 4v13.500M15 6.500V20"/>`),
   dex: icon(`<path d="M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2z"/><path d="M5 18a2 2 0 012-2h12M9 8h6"/>`),
+  check: icon(`<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="3.5"/>`),
   tip: icon(`<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6"/><circle cx="18" cy="11" r="2.3"/><path d="M18 15.500c2.2 0 3.5 1.5 3.5 4"/>`),
   on: icon(`<path d="M4 9.500v5h3.500L12 19V5L7.5 9.500zM15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/>`),
   off: icon(`<path d="M4 9.500v5h3.500L12 19V5L7.5 9.500zM16 9.500l5 5M21 9.500l-5 5"/>`),
@@ -367,7 +412,7 @@ const ICON = {
    ═══════════════════════════════════════════════════════════════ */
 function validate(ep, seen) {
   const bad = [];
-  for (const f of ["id", "title", "eraLabel", "memo", "nextConnection", "mediaTag", "parentTip"])
+  for (const f of ["id", "title", "eraLabel", "hudDate", "hudLocation", "memo", "nextConnection", "mediaTag", "parentTip"])
     if (typeof ep[f] !== "string" || !ep[f].trim()) bad.push(`${f} 없음`);
   if (seen.has(ep.id)) bad.push("id 겹침");
   if (!CHAPTERS.some(c => c.id === ep.chapter)) bad.push("chapter가 1~6이 아님");
@@ -410,7 +455,7 @@ const realOf = ep => ep.choices.find(c => c.type === "real");
    run  : 지금 진행 중인 이야기 {ep, choice, step: memo|sim|real}
    done : 실제 역사 확인까지 마친 이야기 {에피소드id: [골라 본 선택지id]}
    ═══════════════════════════════════════════════════════════════ */
-const blank = () => ({ run: null, done: {}, words: [], quiz: {}, chapter: 1, big: false, muted: CONFIG.mutedByDefault });
+const blank = () => ({ run: null, done: {}, words: [], quiz: {}, big: false, muted: CONFIG.mutedByDefault });
 let canSave = true;
 function load() {
   const s = blank();
@@ -419,7 +464,6 @@ function load() {
   if (!o || typeof o !== "object") return s;
   s.big = o.big === true;
   if (typeof o.muted === "boolean") s.muted = o.muted;
-  if (CHAPTERS.some(c => c.id === o.chapter)) s.chapter = o.chapter;
   if (Array.isArray(o.words)) s.words = [...new Set(o.words.filter(w => typeof w === "string"))];
   if (o.done && typeof o.done === "object") for (const [k, v] of Object.entries(o.done)) if (Array.isArray(v)) s.done[k] = v;
   if (o.quiz && typeof o.quiz === "object") for (const [k, v] of Object.entries(o.quiz)) if (Array.isArray(v)) s.quiz[k] = v;
@@ -473,45 +517,51 @@ const paras = (t, ep) => rich(t, ep).map(p => `<p>${p}</p>`).join("");
 const art = (ep, cls) => `<svg class="${cls}" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[ep.art] || ART.dial}</svg>`;
 const sealText = ep => esc(ep.seal || ep.title.slice(0, 2));
 
-const simCard = (ep, c) => `<section class="sim" aria-label="만약에 시뮬레이션, 실제 역사가 아님">
-  <p class="flag">[만약에 시뮬레이션]<small>주의! 상상으로 만든 이야기예요. 실제 역사가 아니에요.</small></p>
+const CHECK = `<span class="check" aria-hidden="true">${ICON.check}</span>`;
+const simCard = (ep, c) => `<section class="sim" aria-label="궤도 이탈, 만약에 시뮬레이션, 실제 역사가 아님">
+  <p class="flag"><i class="lamp" aria-hidden="true"></i><span>[궤도 이탈: 만약에 시뮬레이션]<small>실제 역사와 다른 가상 궤도입니다</small></span></p>
   <h2 tabindex="-1" data-focus>${esc(c.outcomeTitle)}</h2>${paras(c.outcomeText, ep)}</section>`;
 const realCard = (ep, c, id = "") => `<section class="real" aria-label="실제 역사">
-  <p class="flag">[실제 역사는 이랬어!]<small>역사 기록으로 전해지는 내용이에요.</small></p>
+  <p class="flag">${CHECK}<span>[실제 역사는 이랬어!]<small>역사 기록으로 전해지는 내용이에요.</small></span></p>
   <h2 tabindex="-1" data-focus ${id && `id="${id}"`}>${esc(ep.title)}</h2>${paras(c.realHistorySummary, ep)}</section>`;
 
+/* 계기판. 이야기 안에서는 그 이야기의 동기화 정도를, 밖에서는 전체 동기화 정도를 보여 준다. */
+const LEVEL = { memo: 20, sim: 40, real: 100 };
+let lastLevel = 0;
 function drawTop() {
+  const step = view === "ep" ? S.run.step : view === "finish" ? "real" : null;
   const ep = view === "ep" ? runEp() : view === "finish" ? epOf(ui.finished) : null;
-  const ch = CHAPTERS.find(c => c.id === (ep ? ep.chapter : S.chapter));
-  const all = inCh(ch.id), n = all.filter(e => isDone(e.id)).length;
+  const pct = step ? LEVEL[step] : EPS.length ? Math.round(badges() / EPS.length * 100) : 0;
+  const label = step === "sim" ? "궤도 이탈!" : step === "real" ? "동기화 완료" : step ? `동기화 ${pct}%` : `전체 동기화 ${badges()}/${EPS.length}`;
+  $("top").className = step === "sim" || step === "real" ? "t-" + step : "";
   $("top").innerHTML = `<div>
-    <div class="prog"><b>${ch.id}장 ${n}/${all.length}</b>
-      <div class="track" aria-hidden="true">${CHAPTERS.map(c => { const a = inCh(c.id); return `<i style="--w:${a.length ? a.filter(e => isDone(e.id)).length / a.length * 100 : 0}%"></i>`; }).join("")}</div></div>
-    <span class="count">배지 ${badges()}개</span>
+    <p class="coord"><b>${ep ? esc(ep.hudDate) : "시공 좌표 대기 중"}</b>${ep ? esc(ep.hudLocation) : "떠날 날을 골라요"}</p>
     <button type="button" class="tool" data-act="big" aria-pressed="${S.big}" aria-label="글자 크게">글자 ${S.big ? "크게" : "보통"}</button>
-    <button type="button" class="tool" data-act="mute" aria-pressed="${S.muted}" aria-label="음소거">${S.muted ? ICON.off : ICON.on}</button></div>`;
+    <button type="button" class="tool" data-act="mute" aria-pressed="${S.muted}" aria-label="음소거">${S.muted ? ICON.off : ICON.on}</button>
+    <div class="sync"><span class="lv">${label}</span><span class="batt" role="img" aria-label="동기화 게이지 ${pct}%"><i style="--from:${lastLevel}%;--w:${pct}%"></i></span><span>배지 ${badges()}개</span></div></div>`;
+  lastLevel = pct;
 }
 function drawTabs() {
   const cur = view === "ep" || view === "finish" ? "map" : view;
-  $("tabs").innerHTML = `<div>${[["map", "탐험 맵"], ["dex", "기록 도감"], ["parent", "부모 팁 보기"]].map(([k, t]) =>
+  $("tabs").innerHTML = `<div>${[["map", "타임라인 맵"], ["dex", "기록 도감"], ["parent", "부모 팁"]].map(([k, t]) =>
     `<button type="button" data-act="tab" data-v="${k}" ${cur === k ? 'aria-current="page"' : ""}>${ICON[k === "parent" ? "tip" : k]}${t}</button>`).join("")}</div>`;
 }
 
 const VIEWS = {
   map: () => `<div class="hero"><div><h1 tabindex="-1" data-focus>역사 타임머신:<br>그날의 선택</h1>
-      <p>그날로 돌아가 선택해 보고, 진짜 역사를 확인하세요.</p></div>${HERO}</div>
+      <p>그날로 돌아가 선택하고, 실제 역사와 동기화하세요.</p></div>${HERO}</div>
     <div class="wrap"><ol class="road">${CHAPTERS.map(ch => {
       const eps = inCh(ch.id);
-      return `<li class="stop ${chDone(ch.id) ? "full" : ""} ${eps.length ? "" : "empty"}"><h2>${ch.id}장 ${esc(ch.title)}</h2>${eps.length
+      return `<li class="stop ${chDone(ch.id) ? "full" : ""} ${eps.length ? "" : "empty"}"><h2>${ch.id}장 ${esc(ch.title)}${eps.length ? ` <small>${eps.filter(e => isDone(e.id)).length}/${eps.length}</small>` : ""}</h2>${eps.length
         ? eps.map(e => `<button type="button" class="ep ${isDone(e.id) ? "done" : ""}" data-act="open" data-v="${esc(e.id)}">${art(e, "art")}
-            <span><span>${esc(e.eraLabel)}</span><strong style="color:var(--ink)">${esc(e.title)}</strong>
-            <span class="go">${S.run && S.run.ep === e.id ? "이어서 하기" : isDone(e.id) ? "배지 얻음, 다시 가 보기" : "이 날로 떠나기"}</span></span></button>`).join("")
+            <span><span>${esc(e.eraLabel)}</span><strong>${esc(e.title)}</strong>
+            <span class="go">${S.run && S.run.ep === e.id ? "이어서 하기" : isDone(e.id) ? "동기화 완료, 다시 가 보기" : "이 날로 떠나기"}</span></span></button>`).join("")
         : `<p class="soon">준비 중이에요. ${esc(ch.topics.join(", "))} 이야기가 열릴 거예요.</p>`}</li>`;
     }).join("")}</ol></div>`,
 
   ep: () => {
     const ep = runEp(), c = runChoice(), step = S.run.step;
-    if (step === "memo") return `<div class="wrap">${art(ep, "scene")}
+    if (step === "memo") return `<div class="wrap"><div class="screen">${art(ep, "scene")}<p>시공 좌표 고정: ${esc(ep.hudDate)}, ${esc(ep.hudLocation)}</p></div>
       <p class="era">${esc(ep.eraLabel)}</p><h1 class="title" tabindex="-1" data-focus>${esc(ep.title)}</h1>
       <article class="memo"><header><span>그날의 비밀 메모${ep.memoForm ? ` · ${esc(ep.memoForm)}` : ""}</span>${ep.memoBy ? `<span>${esc(ep.memoBy)}</span>` : ""}</header>
         <p class="txt">${rich(ep.memo, ep).join("<br>")}</p>
@@ -519,13 +569,13 @@ const VIEWS = {
       <h2 class="ask">나라면 어떻게 할까?</h2>
       <div class="stack">${ep.choices.map(x => `<button type="button" class="choice" data-act="choose" data-v="${esc(x.id)}">${esc(x.label)}</button>`).join("")}</div></div>`;
     if (step === "sim") return `<div class="wrap stack"><p class="muted">내가 고른 선택: ${esc(c.label)}</p>${simCard(ep, c)}
-      <button type="button" class="btn" data-act="reveal">원래 역사 확인하기</button>
-      <p class="muted">원래 역사를 확인해야 배지를 받고 다른 곳으로 갈 수 있어요.</p></div>`;
-    return `<div class="wrap stack">${c.type === "real"
-        ? `<section class="okay"><h2 tabindex="-1" data-focus>역사 복원 성공! ${esc(c.outcomeTitle)}</h2>${paras(c.outcomeText, ep)}</section>`
-        : `<p class="simline"><b>[만약에 시뮬레이션]</b> “${esc(c.label)}”는 상상이었어요. 실제로 일어난 일은 아래와 같아요.</p>`}
+      <button type="button" class="btn go-real" data-act="reveal">정사로 복귀·동기화하기</button>
+      <p class="muted">‘정사’는 실제로 일어난 역사를 뜻해요. 정사로 돌아가야 배지를 받고 다른 날로 떠날 수 있어요.</p></div>`;
+    return `<div class="wrap stack">${c.type === "real" ? "" : `<p class="simline"><b>가상 궤도에서 돌아왔어요.</b> “${esc(c.label)}”는 상상이었어요.</p>`}
+      <section class="okay">${CHECK}<div><h2 tabindex="-1" data-focus>[정사 동기화 완료]</h2>${c.type === "real"
+        ? `<p><b>${esc(c.outcomeTitle)}</b></p>${paras(c.outcomeText, ep)}` : `<p>실제로 일어난 일은 아래와 같아요.</p>`}<small>정사: 실제로 일어난 역사</small></div></section>
       ${realCard(ep, c)}
-      <button type="button" class="btn" data-act="confirm">${isDone(ep.id) ? "실제 역사 확인 완료" : "실제 역사 확인 완료, 배지 받기"}</button></div>`;
+      <button type="button" class="btn go-real" data-act="confirm">${isDone(ep.id) ? "실제 역사를 확인했어요" : "실제 역사를 확인했어요, 배지 받기"}</button></div>`;
   },
 
   finish: () => {
@@ -534,7 +584,7 @@ const VIEWS = {
       <h1 tabindex="-1" data-focus>‘${esc(ep.title)}’<br>기록을 도감에 담았어요</h1></div>
       <section class="link"><h2>그래서 다음은?</h2><p>${rich(ep.nextConnection, ep).join(" ")}</p></section>
       ${chDone(ep.chapter) ? `<button type="button" class="btn" data-act="chapterDex" data-v="${ep.chapter}">${ep.chapter}장 완료! 기록 도감 열어보기</button>` : ""}
-      <button type="button" class="btn ${chDone(ep.chapter) ? "line" : ""}" data-act="tab" data-v="map">탐험 맵으로 가기</button>
+      <button type="button" class="btn ${chDone(ep.chapter) ? "line" : ""}" data-act="tab" data-v="map">타임라인 맵으로 가기</button>
       <button type="button" class="btn line" data-act="again" data-v="${esc(ep.id)}">${left > 0 ? `다른 선택도 해 보기 (${left}개 남음)` : "처음부터 다시 해 보기"}</button></div>`;
   },
 
@@ -542,14 +592,14 @@ const VIEWS = {
     <section class="block"><h2>수집 배지 ${badges()}/${EPS.length}</h2><ul class="seals">${EPS.map(e => isDone(e.id)
       ? `<li><button type="button" data-act="record" data-v="${esc(e.id)}"><span class="seal">${sealText(e)}</span><em>${esc(e.title)}</em></button></li>`
       : `<li><div><span class="seal off" aria-hidden="true">?</span><em class="muted">${e.chapter}장, 아직 잠김</em></div></li>`).join("")}</ul>
-      ${badges() ? `<p class="muted" style="margin-top:.8rem">도장을 누르면 실제 역사 기록을 다시 볼 수 있어요.</p>` : ""}</section>
+      ${badges() ? `<p class="muted" style="margin-top:.8rem">배지를 누르면 실제 역사 기록을 다시 볼 수 있어요.</p>` : ""}</section>
     <section class="block"><h2>장마다 기억 확인</h2>${CHAPTERS.filter(c => inCh(c.id).length && c.quiz.length).map(c => {
       if (!chDone(c.id)) return `<p class="locked">${c.id}장 이야기를 모두 마치면 열려요.</p>`;
       const ok = S.quiz[c.id] || [];
       return `<details data-quiz="${c.id}" ${ui.quizOpen === c.id ? "open" : ""}><summary>${c.id}장 ${esc(c.title)}: ${ok.length >= c.quiz.length ? "모두 기억했어요" : `${c.quiz.length}문제 확인하기`}</summary><div>
         ${c.quiz.map((q, i) => { const hit = ok.includes(i), miss = ui.miss[c.id + "-" + i];
           return `<div class="q"><p>${esc(q.q)}</p>${q.options.map((o, j) => `<button type="button" class="opt ${hit && j === q.answer ? "hit" : ""}" data-act="quiz" data-v="${c.id}-${i}-${j}" ${hit ? "disabled" : ""}>${esc(o)}</button>`).join("")}
-          <p class="msg" role="status">${hit ? "맞아요! " + esc(q.why) : miss ? "아쉬워요. 위에 있는 도장을 눌러 기록을 다시 보고 골라 봐요." : ""}</p></div>`; }).join("")}</div></details>`;
+          <p class="msg" role="status">${hit ? "맞아요! " + esc(q.why) : miss ? "아쉬워요. 위에 있는 배지를 눌러 기록을 다시 보고 골라 봐요." : ""}</p></div>`; }).join("")}</div></details>`;
     }).join("")}</section>
     <section class="block"><h2>용어 사전 ${S.words.filter(w => TERMS.has(w)).length}/${TERMS.size}</h2>${S.words.some(w => TERMS.has(w))
       ? `<ul class="terms">${S.words.filter(w => TERMS.has(w)).map(w => `<li><b>${esc(w)}</b><br>${esc(TERMS.get(w))}</li>`).join("")}</ul>`
@@ -561,8 +611,8 @@ const VIEWS = {
     ${CHAPTERS.filter(c => inCh(c.id).length).map(c => `<section class="block"><h2>${c.id}장 ${esc(c.title)}</h2>${inCh(c.id).map(e =>
       `<details><summary>${esc(e.title)}</summary><div><p>${esc(e.parentTip)}</p><dl class="tip"><dt>함께 볼 자료 힌트</dt><dd>${esc(e.mediaTag)}</dd><dt>앞뒤 연결</dt><dd>${esc(e.nextConnection)}</dd></dl></div></details>`).join("")}</section>`).join("")}
     <section class="block"><h2>실제와 상상을 이렇게 나눕니다</h2><div class="stack" style="margin-top:.7rem">
-      <p class="simline"><b>호박색 점선 카드</b>는 상상입니다. 실제로 일어나지 않은 일입니다.</p>
-      <p class="simline" style="border:3px solid var(--real);background:var(--real-bg);color:var(--real)"><b>남색 실선 카드</b>는 역사 기록을 바탕으로 정리한 실제 역사입니다.</p>
+      <p class="simline"><b>호박색 점선, 궤도 이탈</b>은 상상입니다. 실제로 일어나지 않은 일입니다.</p>
+      <p class="realline"><b>에메랄드 실선과 체크, 정사 동기화</b>는 역사 기록을 바탕으로 정리한 실제 역사입니다.</p>
       <p class="muted">아이가 가상 선택지를 고르면 실제 역사를 확인해야만 다음으로 갈 수 있고, 배지도 그때 받습니다. 비밀 메모의 글쓴이는 지어낸 인물입니다.</p></div></section>
     <section class="block"><h2>학습 기록</h2><p class="muted" style="margin:.4rem 0 .8rem">기록은 이 기기의 브라우저에만 저장됩니다.</p>
       <button type="button" class="btn line" data-act="askReset">기록 모두 지우기</button></section></div>`,
@@ -612,8 +662,8 @@ function play(name) {
    9. 동작
    ═══════════════════════════════════════════════════════════════ */
 function lockedPop() {
-  pop(`<h2 id="mt">아직 상상 속 이야기예요!</h2><p style="margin:.5rem 0 1rem">실제 역사를 확인하고 나서 다른 곳으로 가요.</p>
-    <button type="button" class="btn" data-act="${S.run.step === "sim" ? "reveal" : "close"}">${S.run.step === "sim" ? "원래 역사 확인하기" : "실제 역사 마저 읽기"}</button>`);
+  pop(`<h2 id="mt">아직 가상 궤도에 있어요!</h2><p style="margin:.5rem 0 1rem">실제 역사와 동기화해야 다른 곳으로 갈 수 있어요.</p>
+    <button type="button" class="btn go-real" data-act="${S.run.step === "sim" ? "reveal" : "close"}">${S.run.step === "sim" ? "정사로 복귀·동기화하기" : "실제 역사 마저 읽기"}</button>`);
 }
 const ACT = {
   tab(v) {
@@ -622,9 +672,8 @@ const ACT = {
   },
   open(v) {
     if (isLocked()) return lockedPop();
-    const ep = epOf(v);
     if (!S.run || S.run.ep !== v) S.run = { ep: v, choice: null, step: "memo" };
-    S.chapter = ep.chapter; play("tap"); go("ep");
+    play("tap"); go("ep");
   },
   again(v) { ACT.open(v); },
   choose(v) {
@@ -678,7 +727,7 @@ const ACT = {
   mute() { S.muted = !S.muted; save(); drawTop(); play("tap"); $("top").querySelector('[data-act="mute"]').focus(); },
   askReset() {
     pop(`<h2 id="mt">기록을 모두 지울까요?</h2><p style="margin:.5rem 0 1rem">배지, 용어 사전, 진행 상황이 사라지고 되돌릴 수 없어요. 글자 크기와 소리 설정은 그대로 남아요.</p>
-      <div class="stack"><button type="button" class="btn line" data-act="close">그만두기</button><button type="button" class="btn" style="background:var(--seal)" data-act="reset">모두 지우기</button></div>`);
+      <div class="stack"><button type="button" class="btn line" data-act="close">그만두기</button><button type="button" class="btn danger" data-act="reset">모두 지우기</button></div>`);
   },
   reset() {
     S = { ...blank(), big: S.big, muted: S.muted };
@@ -696,6 +745,7 @@ document.addEventListener("toggle", e => {
   if (d.dataset && d.dataset.quiz) { if (d.open) ui.quizOpen = +d.dataset.quiz; else if (ui.quizOpen === +d.dataset.quiz) ui.quizOpen = null; }
 }, true);
 
+new ResizeObserver(() => document.documentElement.style.setProperty("--bar", $("top").offsetHeight + "px")).observe($("top"));
 if (isLocked()) view = "ep";            // 새로고침해도 가상 이야기에서 바로 빠져나갈 수 없다
 save(); draw(false);
 </script>
